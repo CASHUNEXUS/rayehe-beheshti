@@ -6,8 +6,8 @@
   const MODEL_URL='https://vinish-models.pages.dev/butterflies/monarch-butterfly.glb';
   const CREDIT='Monarch Butterfly by vinish.dev, CC BY 4.0 — https://vinish.dev/free-3d-models/';
   const boot=async()=>{
-    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js');
-    const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js');
+    const THREE=await import('https://esm.sh/three@0.164.1');
+    const {GLTFLoader}=await import('https://esm.sh/three@0.164.1/examples/jsm/loaders/GLTFLoader.js');
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
     renderer.setSize(innerWidth,innerHeight);
@@ -108,7 +108,7 @@
       const s=root.scale.x+(desiredScale-root.scale.x)*.06;
       root.scale.setScalar(s);
       // A subtle perspective pop while the butterfly travels between panels.
-      camera.position.z+=(flying?8.35:9)-camera.position.z*.0-(camera.position.z-(flying?8.35:9))*.08;
+      camera.position.z+=((flying?8.35:9)-camera.position.z)*.08;
       renderer.render(scene,camera);
     }
     animate();
