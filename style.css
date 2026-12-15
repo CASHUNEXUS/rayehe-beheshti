@@ -10,3 +10,39 @@
 .page-content{padding:70px 8%;min-height:380px}.filter-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:-10px 0 35px}.filter-btn{border:1px solid #d9d0bf;background:transparent;color:#555b50;padding:9px 18px;font-size:12px;cursor:pointer}.filter-btn.active,.filter-btn:hover{background:var(--green);color:#fff;border-color:var(--green)}
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}.info-panel{background:#e9e5d9;padding:35px}.info-panel h2{font-size:27px;font-weight:500;color:var(--green)}.info-panel p{font-size:13px;color:#6f7168;line-height:2.3}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.contact-card{background:var(--paper);padding:28px;border:1px solid #e8e1d4}.contact-card h3{font-weight:500;color:var(--green)}.contact-form{display:grid;gap:12px}.contact-form input,.contact-form textarea{width:100%;padding:13px;border:1px solid #ded7c9;background:#fffdf8;font:inherit;font-size:12px}.contact-form textarea{min-height:120px;resize:vertical}
 @media(max-width:640px){.page-hero{padding:65px 7%;min-height:230px}.page-content{padding:50px 5%}.info-grid,.contact-grid{grid-template-columns:1fr}}
+
+
+/* Cinematic butterfly-guided category journey */
+.journey-intro{padding:76px 8% 35px;text-align:center;background:var(--cream)}
+.journey-intro h2{font-size:clamp(27px,4vw,39px);font-weight:500;color:var(--green);margin:12px 0}
+.journey-intro p{font-size:13px;color:var(--muted);margin:0}
+.scroll-hint{display:inline-flex;gap:12px;align-items:center;margin-top:24px;color:#9a8155;font-size:11px}
+.scroll-hint b{font-size:20px;animation:hintDown 1.4s infinite}
+@keyframes hintDown{50%{transform:translateY(6px)}}
+.category-journey{position:relative;padding:0 6% 75px;display:grid;gap:22px;background:var(--cream)}
+.billboard{height:min(68vh,570px);min-height:390px;position:relative;display:flex;align-items:center;overflow:hidden;color:white;background-color:#293329;background-position:center;background-size:cover;isolation:isolate;border:1px solid #d7c7a6;box-shadow:0 20px 55px #20291f18;scroll-margin-top:100px}
+.billboard:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(16,24,17,.88),rgba(16,24,17,.48) 48%,rgba(16,24,17,.08))}
+.billboard:after{content:"";position:absolute;inset:16px;border:1px solid #e4d0a455;pointer-events:none}
+.board-spice{background-image:url('https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1800&q=90')}
+.board-rice{background-image:url('https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1800&q=90')}
+.board-legume{background-image:url('https://images.unsplash.com/photo-1515543904379-3d757?auto=format&fit=crop&w=1800&q=90')}
+.board-nuts{background-image:url('https://images.unsplash.com/photo-1505576399270-565b52d4ac71?auto=format&fit=crop&w=1800&q=90')}
+.board-copy{width:min(560px,76%);margin-right:9%;padding:45px 0;position:relative;z-index:1}
+.board-copy>span{font:10px Georgia,serif;letter-spacing:3px;color:#e0c58f}
+.board-copy h3{font-size:clamp(30px,5vw,58px);font-weight:500;line-height:1.5;margin:17px 0}
+.board-copy p{font-size:13px;line-height:2.2;color:#eee8dc;max-width:430px}
+.board-copy b{display:inline-flex;gap:22px;align-items:center;margin-top:17px;padding:13px 20px;background:#c5a66b;color:#1d281f;font-size:12px;font-weight:500;transition:.25s}
+.billboard:hover .board-copy b{background:#e2c991;transform:translateX(-4px)}
+.board-copy i{font-style:normal;font-size:18px}
+.board-index{position:absolute;bottom:32px;left:38px;font:9px Georgia,serif;letter-spacing:2px;color:#e6d9bd}
+#rb-butterfly{position:fixed;z-index:18;width:88px;height:88px;left:50%;top:30%;pointer-events:none;transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 8px 13px #0005);transition:left .85s cubic-bezier(.2,.8,.2,1),top .85s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#rb-butterfly.visible{opacity:1}
+#rb-butterfly svg{width:100%;height:100%;overflow:visible}
+#rb-butterfly .wing{transform-box:fill-box;transform-origin:50% 85%;animation:butterflyFlap .42s ease-in-out infinite alternate}
+#rb-butterfly .wing.left{transform-origin:100% 80%}
+#rb-butterfly .wing.right{transform-origin:0% 80%}
+#rb-butterfly.perched .wing{animation-duration:1.8s}
+#rb-butterfly.flying{filter:drop-shadow(0 10px 16px #0006)}
+@keyframes butterflyFlap{from{transform:rotateY(0deg) rotateZ(-7deg) scaleY(1)}to{transform:rotateY(58deg) rotateZ(9deg) scaleY(.88)}}
+@media(max-width:640px){.journey-intro{padding:55px 6% 28px}.category-journey{padding:0 4% 48px;gap:14px}.billboard{height:58vh;min-height:340px}.billboard:after{inset:9px}.board-copy{width:82%;margin-right:7%}.board-copy h3{font-size:32px}.board-copy p{font-size:12px}.board-index{left:20px;bottom:23px;font-size:8px}#rb-butterfly{width:65px;height:65px}}
+@media(prefers-reduced-motion:reduce){#rb-butterfly,.billboard,.scroll-hint b{transition:none;animation:none!important}}
