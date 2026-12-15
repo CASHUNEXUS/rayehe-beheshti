@@ -108,7 +108,7 @@
       leftUpper.rotation.y=-.12-beat*.78;rightUpper.rotation.y=.12+beat*.78;
       leftLower.rotation.y=-.08-beat*.55;rightLower.rotation.y=.08+beat*.55;
       butterfly.position.y+=Math.sin(t*2.4)*(butterfly.userData.perched ? .012 : .035);
-      butterfly.scale.setScalar(innerWidth<640?.72:1);
+      butterfly.scale.setScalar(innerWidth < 640 ? .55 : .72);
       renderer.domElement.style.opacity=visible?'1':'0';
       renderer.render(scene,camera);
       lastX=targetX;lastY=targetY;
