@@ -19,14 +19,13 @@
 <div class="prototype">AETERNIX CONCEPT PREVIEW</div>
 <main>
 <section class="hero" id="home"><div class="hero-content"><div class="eyebrow">A CURATED TASTE OF NATURE</div><h1>طعم اصالت،<br><span>عطر کیفیت</span></h1><p>از عطر زعفران ناب تا دانه‌های برنج و حبوبات منتخب؛ تجربه‌ای از کیفیت که در هر انتخاب، خودش را نشان می‌دهد.</p><a class="primary" href="products.html">کشف محصولات <span>←</span></a></div><div class="hero-note">PURE • NATURAL • SELECTED</div></section>
-<section class="section" id="categories"><div class="section-head"><div class="kicker">DISCOVER OUR COLLECTION</div><h2>دنیایی از طعم‌های ناب</h2><p>برای هر سلیقه و هر سفره، انتخابی از بهترین‌ها</p></div>
-<div class="categories">
-<a class="cat" href="products.html"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=700&q=85" alt="ادویه"><span>ادویه‌جات<small>SPICES</small></span></a>
-<a class="cat" href="products.html"><img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=700&q=85" alt="زعفران"><span>زعفران<small>SAFFRON</small></span></a>
-<a class="cat" href="products.html"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=700&q=85" alt="برنج"><span>برنج<small>RICE</small></span></a>
-<a class="cat" href="products.html"><img src="https://images.unsplash.com/photo-1515543904379-3d757?auto=format&fit=crop&w=700&q=85" alt="حبوبات"><span>حبوبات<small>LEGUMES</small></span></a>
-<a class="cat" href="products.html"><img src="https://images.unsplash.com/photo-1505576399270-565b52d4ac71?auto=format&fit=crop&w=700&q=85" alt="خشکبار"><span>خشکبار<small>DRIED FRUITS & NUTS</small></span></a>
-</div></section>
+<section class="journey-intro"><div class="kicker">FOLLOW THE SCENT</div><h2>با رایحه، به دنیای طعم سفر کنید</h2><p>پروانه رایحه بهشتی را دنبال کنید و مجموعه دلخواهتان را کشف کنید.</p><span class="scroll-hint">برای ادامه اسکرول کنید <b>↓</b></span></section>
+<section class="category-journey" id="categories" aria-label="دسته‌بندی محصولات">
+<a class="billboard board-spice" data-butterfly-stop href="products.html?category=spice"><div class="board-copy"><span>01 / THE SPICE GARDEN</span><h3>دنیای ادویه‌ها</h3><p>رنگ، عطر و اصالت؛ جزئیاتی که هر غذا را به خاطره تبدیل می‌کنند.</p><b>کشف ادویه‌ها <i>←</i></b></div><small class="board-index">SPICES COLLECTION</small></a>
+<a class="billboard board-rice" data-butterfly-stop href="products.html?category=rice"><div class="board-copy"><span>02 / THE GOLDEN GRAIN</span><h3>برنج؛ عطر یک سفره ایرانی</h3><p>دانه‌های خوش‌عطر برای لحظه‌هایی که دور یک سفره جمع می‌شویم.</p><b>کشف برنج‌ها <i>←</i></b></div><small class="board-index">RICE COLLECTION</small></a>
+<a class="billboard board-legume" data-butterfly-stop href="products.html?category=legume"><div class="board-copy"><span>03 / NATURE'S ESSENTIALS</span><h3>حبوبات؛ سادگیِ اصیل</h3><p>انتخابی از دل طبیعت، برای غذاهای مقوی و دوست‌داشتنی.</p><b>کشف حبوبات <i>←</i></b></div><small class="board-index">LEGUMES COLLECTION</small></a>
+<a class="billboard board-nuts" data-butterfly-stop href="products.html?category=nuts"><div class="board-copy"><span>04 / THE FINEST HARVEST</span><h3>دنیای خشکبار</h3><p>طعم دلنشین تازگی، از دل بهترین دانه‌ها و میوه‌ها.</p><b>کشف خشکبار <i>←</i></b></div><small class="board-index">DRIED FRUITS & NUTS</small></a>
+</section>
 <section class="story" id="story"><div class="story-photo"></div><div class="story-copy"><div class="kicker">OUR PHILOSOPHY</div><h2>کیفیت، از انتخاب آغاز می‌شود.</h2><p>در رایحه بهشتی، هر محصول با دقت انتخاب می‌شود؛ از عطر ادویه‌های اصیل تا برنج، حبوبات و خشکبار. باور داریم طعم خوب، حاصل توجه به جزئیاتی‌ست که شاید در نگاه اول دیده نشوند، اما در هر لقمه احساس می‌شوند.</p><a class="primary" href="products.html">دیدن انتخاب‌های ما <span>←</span></a></div></section>
 <section class="section products" id="products"><div class="section-head"><div class="kicker">THE SELECTED EDIT</div><h2>منتخب‌های رایحه بهشتی</h2><p>چند پیشنهاد برای شروع یک تجربه خوش‌طعم</p></div>
 <div class="product-grid">
@@ -42,4 +41,4 @@
 <div class="toast" id="toast"></div><script>
 let cart=0;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}function addCart(n){cart++;document.getElementById('count').textContent=cart;toast(n+' به سبد نمایشی اضافه شد.')}function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 </script>
-<script src="assistant.js"></script></body></html>
+<script src="butterfly.js"></script><script src="assistant.js"></script></body></html>
