@@ -1,120 +1,118 @@
 (()=> {
   const stops=[...document.querySelectorAll('[data-butterfly-stop]')];
-  if(!stops.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!stops.length) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const start=async()=>{
+  const MODEL_URL='https://vinish-models.pages.dev/butterflies/monarch-butterfly.glb';
+  const CREDIT='Monarch Butterfly by vinish.dev, CC BY 4.0 — https://vinish.dev/free-3d-models/';
+  const boot=async()=>{
     const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js');
+    const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js');
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
     renderer.setSize(innerWidth,innerHeight);
-    renderer.setClearColor(0x000000,0);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.15;
     renderer.domElement.id='rb-butterfly-canvas';
-    renderer.domElement.setAttribute('aria-hidden','true');
     Object.assign(renderer.domElement.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'18',pointerEvents:'none'});
+    renderer.domElement.setAttribute('aria-hidden','true');
     document.body.appendChild(renderer.domElement);
 
     const scene=new THREE.Scene();
-    const camera=new THREE.OrthographicCamera(-innerWidth/100/2,innerWidth/100/2,innerHeight/100/2,-innerHeight/100/2,.1,100);
-    camera.position.z=30;
-    scene.add(new THREE.AmbientLight(0xffffff,2.0));
-    const key=new THREE.DirectionalLight(0xffe6b1,2.7);key.position.set(-4,7,10);scene.add(key);
-    const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(5,-3,6);scene.add(rim);
+    const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);
+    camera.position.set(0,0,9);
+    scene.add(new THREE.HemisphereLight(0xfff8e9,0x443b2d,2.1));
+    const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(-3,5,7);scene.add(key);
+    const fill=new THREE.DirectionalLight(0xe4efff,1.15);fill.position.set(4,-2,5);scene.add(fill);
+    const rim=new THREE.DirectionalLight(0xffdca2,1.2);rim.position.set(0,3,-4);scene.add(rim);
 
-    const butterfly=new THREE.Group();scene.add(butterfly);
-    const gold=new THREE.MeshPhysicalMaterial({color:0xc9953e,metalness:.48,roughness:.27,clearcoat:1,clearcoatRoughness:.2,side:THREE.DoubleSide});
-    const paleGold=new THREE.MeshPhysicalMaterial({color:0xf4d99a,metalness:.35,roughness:.3,side:THREE.DoubleSide});
-    const dark=new THREE.MeshStandardMaterial({color:0x49321d,roughness:.48});
-    const black=new THREE.MeshStandardMaterial({color:0x17130f,roughness:.2});
+    const root=new THREE.Group();scene.add(root);
+    let mixer=null,actions={},current='Idle',model=null,loaded=false;
+    const loader=new GLTFLoader();
+    const gltf=await loader.loadAsync(MODEL_URL);
+    model=gltf.scene;
+    model.scale.setScalar(10);
+    model.rotation.set(0,0,0);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material){o.material.side=THREE.DoubleSide;}}});
+    root.add(model);
+    mixer=new THREE.AnimationMixer(model);
+    gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip);});
+    const play=(name,fade=.25)=>{
+      if(!actions[name]||current===name)return;
+      const next=actions[name];next.reset().fadeIn(fade).play();
+      if(actions[current])actions[current].fadeOut(fade);
+      current=name;
+    };
+    play('Idle',0);
+    loaded=true;
 
-    function wingShape(side){
-      const s=new THREE.Shape();
-      s.moveTo(0,0);
-      s.bezierCurveTo(side*.28,.42,side*.73,.83,side*1.03,.62);
-      s.bezierCurveTo(side*1.32,.42,side*1.05,.03,side*.62,-.04);
-      s.bezierCurveTo(side*.42,-.09,side*.2,-.04,0,0);
-      return s;
+    // Small initial, almost-flat pose, then a depth-rich lift as scrolling begins.
+    let target={x:-2.1,y:1.15,z:-.15,scale:.82,rotY:0,rotZ:0};
+    let from={...target},started=performance.now(),flightProgress=0,lastIndex=-1;
+    let activeIndex=0,flightUntil=0,scrolling=false,lastScroll=scrollY,scrollVelocity=0;
+    const clock=new THREE.Clock();
+    const vmin=(v,a,b)=>Math.max(a,Math.min(b,v));
+    function viewportWorld(){
+      const hh=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z;
+      return {w:hh*camera.aspect,h:hh};
     }
-    function makeWing(side,upper){
-      const pivot=new THREE.Group();pivot.position.set(side*.075,.13,0);butterfly.add(pivot);
-      const shape=upper?wingShape(side):new THREE.Shape();
-      if(!upper){shape.moveTo(0,0);shape.bezierCurveTo(side*.3,-.08,side*.7,-.18,side*.83,-.43);shape.bezierCurveTo(side*.95,-.7,side*.55,-.77,side*.34,-.53);shape.bezierCurveTo(side*.18,-.34,side*.1,-.12,0,0);}
-      const geom=new THREE.ExtrudeGeometry(shape,{depth:.025,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018});
-      const mesh=new THREE.Mesh(geom,upper?gold:paleGold);mesh.position.z=.04; pivot.add(mesh);
-      const pts=upper?[
-        [[0,0],[side*.3,.25],[side*.7,.56],[side*.99,.61]],
-        [[0,0],[side*.42,.16],[side*.9,.27],[side*1.16,.35]],
-        [[0,0],[side*.25,-.01],[side*.52,-.03],[side*.76,-.02]]
-      ]:[
-        [[0,0],[side*.22,-.18],[side*.52,-.43],[side*.8,-.52]],
-        [[0,0],[side*.3,-.12],[side*.65,-.26],[side*.83,-.4]]
-      ];
-      pts.forEach((arr,i)=>{
-        const curve=new THREE.CatmullRomCurve3(arr.map(p=>new THREE.Vector3(p[0],p[1],.09)));
-        pivot.add(new THREE.Mesh(new THREE.TubeGeometry(curve,18,.006,5,false),i===0?paleGold:gold));
-      });
-      return pivot;
-    }
-    const leftUpper=makeWing(-1,true),rightUpper=makeWing(1,true);
-    const leftLower=makeWing(-1,false),rightLower=makeWing(1,false);
-    // Fuzzy thorax and tapered abdomen
-    const thorax=new THREE.Mesh(new THREE.SphereGeometry(.115,20,16),dark);thorax.scale.set(1,1.18,1);butterfly.add(thorax);
-    const abdomen=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.43,6,12),dark);abdomen.position.set(0,-.32,0);abdomen.scale.set(.78,1,1);butterfly.add(abdomen);
-    for(let i=0;i<5;i++){const band=new THREE.Mesh(new THREE.TorusGeometry(.065,.012,6,18),gold);band.rotation.x=Math.PI/2;band.position.set(0,-.16-i*.075,.008);butterfly.add(band);}
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),dark);head.position.set(0,.22,.02);butterfly.add(head);
-    [-1,1].forEach(side=>{
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),black);eye.position.set(side*.075,.24,.085);butterfly.add(eye);
-      const antenna=new THREE.QuadraticBezierCurve3(new THREE.Vector3(side*.035,.29,.02),new THREE.Vector3(side*.14,.55,.04),new THREE.Vector3(side*.27,.54,.04));
-      butterfly.add(new THREE.Mesh(new THREE.TubeGeometry(antenna,16,.009,5,false),dark));
-      for(let leg=0;leg<3;leg++){
-        const x=side*(.04+leg*.035);
-        const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,-.02,.02),new THREE.Vector3(side*(.13+leg*.035),-.17,.04),new THREE.Vector3(side*(.18+leg*.035),-.25,.04));
-        butterfly.add(new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,5,false),dark));
-      }
-    });
-    const glow=new THREE.Mesh(new THREE.CircleGeometry(.82,40),new THREE.MeshBasicMaterial({color:0xe9c77f,transparent:true,opacity:.09,depthWrite:false}));glow.position.z=-.2;butterfly.add(glow);
-
-    let targetX=0,targetY=0,visible=false,lastX=0,lastY=0,flight=0;
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function resize(){
-      renderer.setSize(innerWidth,innerHeight);
-      camera.left=-innerWidth/200;camera.right=innerWidth/200;camera.top=innerHeight/200;camera.bottom=-innerHeight/200;camera.updateProjectionMatrix();
+    function targetFor(el,index){
+      const r=el.getBoundingClientRect(),vw=viewportWorld();
+      const px=el.dataset.butterflyX?Number(el.dataset.butterflyX):.22;
+      const py=el.dataset.butterflyY?Number(el.dataset.butterflyY):.37;
+      const x=(px-.5)*vw.w;
+      const y=(.5-py)*vw.h;
+      return {x,y,z:-.18,scale:innerWidth<640?.66:.88,rotY:0,rotZ:0};
     }
     function locate(){
-      const vh=innerHeight,center=vh*.52;let best=null,dist=Infinity;
-      for(const el of stops){const r=el.getBoundingClientRect(),cy=r.top+r.height*.33,d=Math.abs(cy-center);if(r.bottom>0&&r.top<vh&&d<dist){dist=d;best={r,cy};}}
-      if(!best){visible=false;return;}
-      targetX=(best.r.left+best.r.width*.72-innerWidth/2)/100;
-      targetY=(innerHeight/2-best.cy)/100;
-      visible=true;
-      butterfly.userData.perched=dist<vh*.105;
+      const mid=innerHeight*.5;
+      let best=-1,dist=Infinity;
+      stops.forEach((el,i)=>{const r=el.getBoundingClientRect();const d=Math.abs((r.top+r.height*.48)-mid);if(r.bottom>0&&r.top<innerHeight&&d<dist){best=i;dist=d;}});
+      if(best<0)return;
+      if(best!==activeIndex){
+        from={x:root.position.x,y:root.position.y,z:root.position.z,scale:root.scale.x,rotY:root.rotation.y,rotZ:root.rotation.z};
+        activeIndex=best;target=targetFor(stops[best],best);
+        flightUntil=performance.now()+1050;
+        play('Fly',.18);
+      }else target=targetFor(stops[best],best);
     }
-    let scrollTick=false;
-    function onScroll(){if(!scrollTick){scrollTick=true;requestAnimationFrame(()=>{locate();scrollTick=false;});}}
-    addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{resize();locate();});
-    locate();resize();
-    const clock=new THREE.Clock();
-    function render(){
-      const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.04);
-      flight+=dt;
-      butterfly.position.x+=(targetX-butterfly.position.x)*.055;
-      butterfly.position.y+=(targetY-butterfly.position.y)*.055;
-      const dx=targetX-lastX,dy=targetY-lastY;
-      const moving=Math.abs(dx)+Math.abs(dy)>.006;
-      butterfly.rotation.z+=(THREE.MathUtils.clamp(-dx*.65,-.32,.32)-butterfly.rotation.z)*.035;
-      butterfly.rotation.x=Math.sin(t*2.1)*.035;
-      const flap=butterfly.userData.perched ? .38 : 1;
-      const beat=Math.sin(t*(butterfly.userData.perched?5.5:15))*flap;
-      leftUpper.rotation.y=-.12-beat*.78;rightUpper.rotation.y=.12+beat*.78;
-      leftLower.rotation.y=-.08-beat*.55;rightLower.rotation.y=.08+beat*.55;
-      butterfly.position.y+=Math.sin(t*2.4)*(butterfly.userData.perched ? .012 : .035);
-      butterfly.scale.setScalar(innerWidth < 640 ? .55 : .72);
-      renderer.domElement.style.opacity=visible?'1':'0';
+    let scrollPending=false;
+    function onScroll(){
+      const now=performance.now(),delta=scrollY-lastScroll;
+      scrollVelocity=scrollVelocity*.65+delta*.35;lastScroll=scrollY;scrolling=true;
+      if(!scrollPending){scrollPending=true;requestAnimationFrame(()=>{locate();scrollPending=false;});}
+      clearTimeout(onScroll.timer);onScroll.timer=setTimeout(()=>{scrolling=false;},180);
+    }
+    addEventListener('scroll',onScroll,{passive:true});
+    addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();locate();});
+    locate();
+    root.position.set(target.x,target.y,target.z);root.scale.setScalar(target.scale);
+
+    function animate(){
+      requestAnimationFrame(animate);
+      const dt=Math.min(clock.getDelta(),.04),now=performance.now(),t=clock.elapsedTime;
+      if(mixer)mixer.update(dt);
+      const flying=now<flightUntil||scrolling&&Math.abs(scrollVelocity)>1.2;
+      if(flying)play('Fly',.22);else play('Idle',.38);
+      const ease=flying?.075:.11;
+      root.position.x+=(target.x-root.position.x)*ease;
+      root.position.y+=(target.y-root.position.y)*ease;
+      root.position.z+=(target.z-root.position.z)*ease;
+      const flightLift=flying?Math.sin(t*7)*.10:Math.sin(t*2.2)*.018;
+      root.position.y+=flightLift;
+      const turn=vmin(-scrollVelocity*.0012,-.55,.55);
+      root.rotation.y+=(turn-root.rotation.y)*.055;
+      root.rotation.z+=((flying?Math.sin(t*5)*.11:0)-root.rotation.z)*.07;
+      const desiredScale=target.scale*(flying?1.13:1);
+      const s=root.scale.x+(desiredScale-root.scale.x)*.06;
+      root.scale.setScalar(s);
+      // A subtle perspective pop while the butterfly travels between panels.
+      camera.position.z+=(flying?8.35:9)-camera.position.z*.0-(camera.position.z-(flying?8.35:9))*.08;
       renderer.render(scene,camera);
-      lastX=targetX;lastY=targetY;
-      requestAnimationFrame(render);
     }
-    render();
+    animate();
+    const credit=document.createElement('span');credit.className='sr-only';credit.textContent=CREDIT;document.body.appendChild(credit);
   };
-  start().catch(err=>console.warn('3D butterfly could not start:',err));
+  boot().catch(err=>{console.warn('Butterfly 3D model failed to load:',err);});
 })();
