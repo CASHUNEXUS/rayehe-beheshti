@@ -59,8 +59,8 @@
     const leftLower=makeWing(-1,false),rightLower=makeWing(1,false);
     // Fuzzy thorax and tapered abdomen
     const thorax=new THREE.Mesh(new THREE.SphereGeometry(.115,20,16),dark);thorax.scale.set(1,1.18,1);butterfly.add(thorax);
-    const abdomen=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.43,6,12),dark);abdomen.rotation.z=Math.PI/2;abdomen.position.set(0,-.32,0);abdomen.scale.set(.78,1,1);butterfly.add(abdomen);
-    for(let i=0;i<5;i++){const band=new THREE.Mesh(new THREE.TorusGeometry(.065,.012,6,18),gold);band.rotation.y=Math.PI/2;band.position.set(0,-.16-i*.075,.008);butterfly.add(band);}
+    const abdomen=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.43,6,12),dark);abdomen.position.set(0,-.32,0);abdomen.scale.set(.78,1,1);butterfly.add(abdomen);
+    for(let i=0;i<5;i++){const band=new THREE.Mesh(new THREE.TorusGeometry(.065,.012,6,18),gold);band.rotation.x=Math.PI/2;band.position.set(0,-.16-i*.075,.008);butterfly.add(band);}
     const head=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),dark);head.position.set(0,.22,.02);butterfly.add(head);
     [-1,1].forEach(side=>{
       const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),black);eye.position.set(side*.075,.24,.085);butterfly.add(eye);
@@ -103,11 +103,11 @@
       const moving=Math.abs(dx)+Math.abs(dy)>.006;
       butterfly.rotation.z+=(THREE.MathUtils.clamp(-dx*.65,-.32,.32)-butterfly.rotation.z)*.035;
       butterfly.rotation.x=Math.sin(t*2.1)*.035;
-      const flap=butterfly.userData.perched?.38:1;
+      const flap=butterfly.userData.perched ? .38 : 1;
       const beat=Math.sin(t*(butterfly.userData.perched?5.5:15))*flap;
       leftUpper.rotation.y=-.12-beat*.78;rightUpper.rotation.y=.12+beat*.78;
       leftLower.rotation.y=-.08-beat*.55;rightLower.rotation.y=.08+beat*.55;
-      butterfly.position.y+=Math.sin(t*2.4)*(butterfly.userData.perched?.012:.035);
+      butterfly.position.y+=Math.sin(t*2.4)*(butterfly.userData.perched ? .012 : .035);
       butterfly.scale.setScalar(innerWidth<640?.72:1);
       renderer.domElement.style.opacity=visible?'1':'0';
       renderer.render(scene,camera);
