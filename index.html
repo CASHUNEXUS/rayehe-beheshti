@@ -1,44 +1,49 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#20291f">
-<title>رایحه بهشتی | طعم اصالت، عطر کیفیت</title>
-<meta name="description" content="رایحه بهشتی؛ انتخابی اصیل از برنج، حبوبات، زعفران، خشکبار و ادویه‌های ممتاز.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172019">
+<title>رایحه بهشتی | بازار ادویه سه‌بعدی</title>
+<meta name="description" content="در بازار سه‌بعدی رایحه بهشتی قدم بزنید؛ ادویه، زعفران، برنج، حبوبات و خشکبار را کشف کنید.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="topline">انتخابی از دل طبیعت، با وسواس در کیفیت &nbsp; ✦ &nbsp; ارسال به سراسر ایران</div>
-<header class="nav">
-<a class="brand" href="index.html"><div class="mark">ر</div><div><strong>RAYEHE BEHESHTI</strong><small>THE ART OF PURE TASTE</small></div></a>
-<nav class="links"><a href="index.html">خانه</a><a href="products.html">محصولات</a><a href="about.html">داستان ما</a><a href="contact.html">ارتباط با ما</a></nav>
-<div class="actions"><button class="iconbtn" aria-label="سبد خرید" onclick="toast('سبد خرید نمایشی است؛ اتصال فروشگاه در مرحله نهایی انجام می‌شود.')">♧<span class="count" id="count">0</span></button><button class="iconbtn menu" aria-label="منو" onclick="document.querySelector('.links').style.display=document.querySelector('.links').style.display==='flex'?'none':'flex'">☰</button></div>
+<body class="market-page">
+<div id="market-loading"><div class="loading-mark">ر</div><span>در حال آماده‌سازی بازار رایحه بهشتی…</span><i></i></div>
+<div id="market-stage"><canvas id="market-canvas" aria-label="بازار سه‌بعدی رایحه بهشتی"></canvas></div>
+<div class="market-vignette"></div>
+<header class="market-nav">
+<a class="market-brand" href="index.html"><span class="brand-seal">ر</span><span><b>RAYEHE BEHESHTI</b><small>THE ART OF PURE TASTE</small></span></a>
+<nav><a href="#market-start">بازار</a><a href="products.html">فروشگاه</a><a href="about.html">داستان ما</a><a href="contact.html">ارتباط</a></nav>
+<button class="market-cart" id="cart-open">سبد خرید <span id="cart-count">۰</span></button>
 </header>
-<div class="prototype">AETERNIX CONCEPT PREVIEW</div>
-<main>
-<section class="hero" id="home" data-butterfly-stop data-butterfly-x="0.22" data-butterfly-y="0.36"><div class="hero-content"><div class="eyebrow">A CURATED TASTE OF NATURE</div><h1>طعم اصالت،<br><span>عطر کیفیت</span></h1><p>از عطر زعفران ناب تا دانه‌های برنج و حبوبات منتخب؛ تجربه‌ای از کیفیت که در هر انتخاب، خودش را نشان می‌دهد.</p><a class="primary" href="products.html">کشف محصولات <span>←</span></a></div><div class="hero-note">PURE • NATURAL • SELECTED</div></section>
-<section class="journey-intro"><div class="kicker">FOLLOW THE SCENT</div><h2>با رایحه، به دنیای طعم سفر کنید</h2><p>پروانه رایحه بهشتی را دنبال کنید و مجموعه دلخواهتان را کشف کنید.</p><span class="scroll-hint">برای ادامه اسکرول کنید <b>↓</b></span></section>
-<section class="category-journey" id="categories" aria-label="دسته‌بندی محصولات">
-<a class="billboard board-spice" data-butterfly-stop href="products.html?category=spice"><div class="board-copy"><span>01 / THE SPICE GARDEN</span><h3>دنیای ادویه‌ها</h3><p>رنگ، عطر و اصالت؛ جزئیاتی که هر غذا را به خاطره تبدیل می‌کنند.</p><b>کشف ادویه‌ها <i>←</i></b></div><small class="board-index">SPICES COLLECTION</small></a>
-<a class="billboard board-rice" data-butterfly-stop href="products.html?category=rice"><div class="board-copy"><span>02 / THE GOLDEN GRAIN</span><h3>برنج؛ عطر یک سفره ایرانی</h3><p>دانه‌های خوش‌عطر برای لحظه‌هایی که دور یک سفره جمع می‌شویم.</p><b>کشف برنج‌ها <i>←</i></b></div><small class="board-index">RICE COLLECTION</small></a>
-<a class="billboard board-legume" data-butterfly-stop href="products.html?category=legume"><div class="board-copy"><span>03 / NATURE'S ESSENTIALS</span><h3>حبوبات؛ سادگیِ اصیل</h3><p>انتخابی از دل طبیعت، برای غذاهای مقوی و دوست‌داشتنی.</p><b>کشف حبوبات <i>←</i></b></div><small class="board-index">LEGUMES COLLECTION</small></a>
-<a class="billboard board-nuts" data-butterfly-stop href="products.html?category=nuts"><div class="board-copy"><span>04 / THE FINEST HARVEST</span><h3>دنیای خشکبار</h3><p>طعم دلنشین تازگی، از دل بهترین دانه‌ها و میوه‌ها.</p><b>کشف خشکبار <i>←</i></b></div><small class="board-index">DRIED FRUITS & NUTS</small></a>
+<main id="market-start">
+<section class="market-scroll" aria-label="بازار سه‌بعدی رایحه بهشتی">
+<div class="market-intro">
+<div class="overline">AN IMMERSIVE SPICE JOURNEY</div>
+<h1>به بازار <em>رایحه بهشتی</em><br>خوش آمدید</h1>
+<p>قدم بزنید، عطرها را کشف کنید و از دل بازار، انتخاب خودتان را پیدا کنید.</p>
+<button id="start-walk" class="gold-button">ورود به بازار <span>↓</span></button>
+<div class="scroll-cue">برای گشت‌وگذار اسکرول کنید <b>↓</b></div>
+</div>
+<div class="market-caption" id="market-caption"><span>01</span><b>بازار ادویه‌ها</b><small>THE SPICE SOUK</small></div>
+<div class="market-controls"><span class="control-dot"></span><span>حرکت در بازار با اسکرول</span></div>
 </section>
-<section class="story" id="story"><div class="story-photo"></div><div class="story-copy"><div class="kicker">OUR PHILOSOPHY</div><h2>کیفیت، از انتخاب آغاز می‌شود.</h2><p>در رایحه بهشتی، هر محصول با دقت انتخاب می‌شود؛ از عطر ادویه‌های اصیل تا برنج، حبوبات و خشکبار. باور داریم طعم خوب، حاصل توجه به جزئیاتی‌ست که شاید در نگاه اول دیده نشوند، اما در هر لقمه احساس می‌شوند.</p><a class="primary" href="products.html">دیدن انتخاب‌های ما <span>←</span></a></div></section>
-<section class="section products" id="products"><div class="section-head"><div class="kicker">THE SELECTED EDIT</div><h2>منتخب‌های رایحه بهشتی</h2><p>چند پیشنهاد برای شروع یک تجربه خوش‌طعم</p></div>
-<div class="product-grid">
-<article class="product"><span class="tag">منتخب</span><img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=650&q=85" alt="زعفران ممتاز"><h3>زعفران ممتاز</h3><p>عطر و رنگی ماندگار</p><div class="product-foot"><span class="price">قیمت در فروشگاه</span><button class="add" onclick="addCart('زعفران ممتاز')">+</button></div></article>
-<article class="product"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=650&q=85" alt="برنج ایرانی"><h3>برنج ایرانی</h3><p>دانه‌های خوش‌پخت و خوش‌عطر</p><div class="product-foot"><span class="price">قیمت در فروشگاه</span><button class="add" onclick="addCart('برنج ایرانی')">+</button></div></article>
-<article class="product"><img src="https://images.unsplash.com/photo-1515543904379-3d757?auto=format&fit=crop&w=650&q=85" alt="حبوبات منتخب"><h3>حبوبات منتخب</h3><p>پاک‌شده و باکیفیت</p><div class="product-foot"><span class="price">قیمت در فروشگاه</span><button class="add" onclick="addCart('حبوبات منتخب')">+</button></div></article>
-<article class="product"><img src="https://images.unsplash.com/photo-1505576399270-565b52d4ac71?auto=format&fit=crop&w=650&q=85" alt="خشکبار ویژه"><h3>خشکبار ویژه</h3><p>تازگی در هر مشت</p><div class="product-foot"><span class="price">قیمت در فروشگاه</span><button class="add" onclick="addCart('خشکبار ویژه')">+</button></div></article>
-</div></section>
-<section class="assistant-band"><div><h2>برای انتخاب بهتر، از ما بپرسید.</h2><p>دستیار هوشمند رایحه بهشتی؛ راهنمای شما برای پیدا کردن طعم مناسب.</p></div><button class="outline" onclick="toggleChat()">گفت‌وگو با دستیار هوشمند ←</button></section>
-<section class="section"><div class="features"><div class="feature"><i>✧</i><b>انتخاب با وسواس</b><p>توجه به کیفیت و اصالت در انتخاب محصولات</p></div><div class="feature"><i>♧</i><b>تنوع برای هر سفره</b><p>از برنج و حبوبات تا زعفران، ادویه و خشکبار</p></div><div class="feature"><i>◇</i><b>خرید آسان</b><p>تجربه‌ای ساده و دلنشین برای انتخاب و سفارش</p></div></div></section>
 </main>
-<footer class="footer" id="contact"><div class="footer-top"><div><h3>RAYEHE BEHESHTI</h3><p>THE ART OF PURE TASTE</p><p>طعم اصالت، عطر کیفیت</p></div><div><h4>دسترسی سریع</h4><p><a href="products.html">دسته‌بندی محصولات</a><br><a href="about.html">داستان ما</a><br><a href="products.html">منتخب‌های ما</a></p></div><div><h4>با ما در ارتباط باشید</h4><p>اطلاعات تماس و شبکه‌های اجتماعی در نسخه نهایی درج می‌شود.</p></div></div><div class="copyright">© RAYEHE BEHESHTI — Concept designed by AETERNIX<br><small>3D Butterfly: “Monarch Butterfly” by vinish.dev · <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">CC BY 4.0</a></small></div></footer>
-<div class="toast" id="toast"></div><script>
-let cart=0;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}function addCart(n){cart++;document.getElementById('count').textContent=cart;toast(n+' به سبد نمایشی اضافه شد.')}function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-</script>
-<script src="butterfly.js"></script><script src="assistant.js"></script></body></html>
+<aside class="product-panel" id="product-panel" aria-live="polite">
+<button class="panel-close" id="panel-close" aria-label="بستن">×</button>
+<div class="panel-kicker">DISCOVER THE COLLECTION</div>
+<div class="panel-number" id="panel-number">01 / 05</div>
+<h2 id="panel-title">دنیای ادویه‌ها</h2>
+<p id="panel-description">عطر و رنگ ادویه‌های اصیل را از نزدیک کشف کنید.</p>
+<div class="panel-actions"><a id="panel-link" href="products.html?category=spice" class="gold-button">مشاهده محصولات <span>←</span></a><button id="panel-add" class="quiet-button">افزودن به سبد</button></div>
+</aside>
+<div class="market-hint" id="market-hint"><span class="hint-ring">↗</span><span>روی غرفه‌ها بزنید تا محصولات را کشف کنید</span></div>
+<div class="market-footer"><span>RAYEHE BEHESHTI · 3D SPICE WORLD</span><span>DESIGNED BY AETERNIX</span></div>
+<div class="cart-toast" id="cart-toast"></div>
+<script type="module" src="market3d.js"></script>
+</body>
+</html>
