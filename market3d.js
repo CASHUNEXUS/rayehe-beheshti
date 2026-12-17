@@ -47,7 +47,7 @@ const wood=new THREE.MeshStandardMaterial({color:0xffffff,map:woodTex,roughness:
 const woodLight=new THREE.MeshStandardMaterial({color:0x9b7850,map:woodTex,roughness:.82});
 const gold=mat(0xc5a05c,.32,.6),floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:tileTex,roughness:.92}),cream=mat(0xd8c49b);
 const spiceColors=[0xb83c20,0xd18a21,0x9b7138,0x5d7135,0xc7a13b,0x8c3424,0x6d422b,0xe0b44e,0x777a39,0x9b4e29];
-const spiceColors=[0xb83c20,0xd18a21,0x9b7138,0x5d7135,0xc7a13b,0x8c3424,0x6d422b,0xe0b44e,0x777a39,0x9b4e29];
+
 const products=[
  {name:'دنیای ادویه‌ها',en:'THE SPICE SOUK',desc:'فلفل، زردچوبه، دارچین و عطر ادویه‌های اصیل در غرفه‌های رنگارنگ بازار.',url:'products.html?category=spice',x:0,z:3},
  {name:'زعفران ناب',en:'THE GOLDEN THREAD',desc:'رشته‌های سرخ زعفران؛ طلای سرخ با عطر و رنگی ماندگار.',url:'products.html?category=saffron',x:-3.8,z:-5},
