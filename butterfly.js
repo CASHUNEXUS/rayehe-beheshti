@@ -89,7 +89,7 @@
     }
     function targetFor(el,index){
       const vw=viewportWorld();
-      const px=el.dataset.butterflyX?Number(el.dataset.butterflyX):.76;
+      const px=el.dataset.butterflyX?Number(el.dataset.butterflyX):.22;
       const py=el.dataset.butterflyY?Number(el.dataset.butterflyY):.38;
       return {x:(px-.5)*vw.w,y:(.5-py)*vw.h,z:-.15,scale:innerWidth<640?.72:.9,rotY:0,rotZ:0};
     }
