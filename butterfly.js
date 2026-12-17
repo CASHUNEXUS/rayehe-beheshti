@@ -1,166 +1,112 @@
 (()=>{
+  'use strict';
   const stops=[...document.querySelectorAll('[data-butterfly-stop]')];
-  if(!stops.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const MODEL_URL='https://vinish-models.pages.dev/butterflies/monarch-butterfly.glb';
-  const CREDIT='Monarch Butterfly by vinish.dev, CC BY 4.0 — https://vinish.dev/free-3d-models/';
+  if(!stops.length) return;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-  async function boot(){
-    const THREE=await import('https://esm.sh/three@0.164.1');
-    const {GLTFLoader}=await import('https://esm.sh/three@0.164.1/examples/jsm/loaders/GLTFLoader.js');
-
-    const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-    renderer.setSize(innerWidth,innerHeight);
-    renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.15;
-    renderer.domElement.id='rb-butterfly-canvas';
-    Object.assign(renderer.domElement.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'18',pointerEvents:'none'});
-    renderer.domElement.setAttribute('aria-hidden','true');
-    document.body.appendChild(renderer.domElement);
-
-    const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);
-    camera.position.set(0,0,9);
-    scene.add(new THREE.HemisphereLight(0xfff8e9,0x443b2d,2.1));
-    const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(-3,5,7);scene.add(key);
-    const fill=new THREE.DirectionalLight(0xe4efff,1.15);fill.position.set(4,-2,5);scene.add(fill);
-    const rim=new THREE.DirectionalLight(0xffdca2,1.2);rim.position.set(0,3,-4);scene.add(rim);
-
-    const root=new THREE.Group();scene.add(root);
-    let mixer=null,actions={},current='',fallbackMode=false;
-    const fallbackWings=[];
-    let model=null;
-    try{
-      const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
-      model=gltf.scene;
-      model.scale.setScalar(10);
-      model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material)o.material.side=THREE.DoubleSide;}});
-      root.add(model);
-      mixer=new THREE.AnimationMixer(model);
-      gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip);});
-    }catch(error){
-      console.warn('Monarch model could not be loaded; using local butterfly fallback.',error);
-      fallbackMode=true;
-      model=new THREE.Group();root.add(model);
-      const dark=new THREE.MeshStandardMaterial({color:0x29221e,roughness:.72});
-      const orange=new THREE.MeshPhysicalMaterial({color:0xe87932,roughness:.42,side:THREE.DoubleSide,clearcoat:.25});
-      const cream=new THREE.MeshBasicMaterial({color:0xf7e9d5});
-      const body=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.48,5,10),dark);body.rotation.x=Math.PI/2;model.add(body);
-      const head=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),dark);head.position.z=.31;model.add(head);
-      for(const side of [-1,1]){
-        for(const y of [.12,-.12]){
-          const wing=new THREE.Group();
-          wing.position.set(side*.035,y,.1);model.add(wing);
-          fallbackWings.push({wing,side,y});
-          const shape=new THREE.Shape();
-          shape.moveTo(0,0);
-          shape.bezierCurveTo(side*.18,.12,side*.48,.34,side*.68,.18);
-          shape.bezierCurveTo(side*.84,-.04,side*.45,-.22,side*.06,-.12);
-          shape.closePath();
-          const surface=new THREE.Mesh(new THREE.ShapeGeometry(shape,20),orange);surface.position.z=.015;wing.add(surface);
-          const vein=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0,0,.03),new THREE.Vector3(side*.2,.04,.03),
-            new THREE.Vector3(side*.43,.12,.03),new THREE.Vector3(side*.64,.16,.03)
-          ]),16,.006,5,false),dark);wing.add(vein);
-          const spot=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),cream);spot.position.set(side*.53,.12,.035);wing.add(spot);
-        }
-        const antenna=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(side*.035,.05,.35),new THREE.Vector3(side*.12,.23,.39),new THREE.Vector3(side*.18,.28,.4)
-        ),12,.006,5,false),dark);model.add(antenna);
-      }
-      model.scale.setScalar(1.05);
-    }
-
-    function play(name,fade=.25){
-      if(fallbackMode){current=name;return;}
-      if(!actions[name]) name=actions.Fly?'Fly':Object.keys(actions)[0];
-      if(!name||current===name)return;
-      const next=actions[name];next.reset().fadeIn(fade).play();
-      if(actions[current])actions[current].fadeOut(fade);
-      current=name;
-    }
-
-    function viewportWorld(){
-      const h=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z;
-      return {w:h*camera.aspect,h};
-    }
-    function targetFor(el,index){
-      const vw=viewportWorld();
-      const px=el.dataset.butterflyX?Number(el.dataset.butterflyX):.22;
-      const py=el.dataset.butterflyY?Number(el.dataset.butterflyY):.38;
-      return {x:(px-.5)*vw.w,y:(.5-py)*vw.h,z:-.15,scale:innerWidth<640?.72:.9,rotY:0,rotZ:0};
-    }
-
-    let target={x:-2,y:1,z:0,scale:.7,rotY:0,rotZ:0};
-    let activeIndex=-1,flightUntil=0,scrolling=false,lastScroll=scrollY,scrollVelocity=0;
-    const clock=new THREE.Clock();
-    let pending=false;
-    function locate(){
-      const mid=innerHeight*.5;
-      let best=-1,dist=Infinity;
-      stops.forEach((el,i)=>{
-        const r=el.getBoundingClientRect();
-        const d=Math.abs((r.top+r.height*.48)-mid);
-        if(r.bottom>0&&r.top<innerHeight&&d<dist){best=i;dist=d;}
-      });
-      if(best<0)return;
-      const next=targetFor(stops[best],best);
-      if(best!==activeIndex){
-        activeIndex=best;
-        flightUntil=performance.now()+1150;
-        play('Fly',.16);
-      }
-      target=next;
-    }
-    function onScroll(){
-      const delta=scrollY-lastScroll;lastScroll=scrollY;
-      scrollVelocity=scrollVelocity*.62+delta*.38;
-      scrolling=true;
-      if(!pending){pending=true;requestAnimationFrame(()=>{locate();pending=false;});}
-      clearTimeout(onScroll.timer);
-      onScroll.timer=setTimeout(()=>{scrolling=false;scrollVelocity=0;},220);
-    }
-    addEventListener('scroll',onScroll,{passive:true});
-    addEventListener('resize',()=>{
-      renderer.setSize(innerWidth,innerHeight);
-      camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();locate();
-    });
-    locate();
-    if(activeIndex<0){activeIndex=0;target=targetFor(stops[0],0);}
-    root.position.set(target.x,target.y,target.z);
-    root.scale.setScalar(target.scale);
-
-    function animate(){
-      requestAnimationFrame(animate);
-      const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime,now=performance.now();
-      const flying=now<flightUntil||(scrolling&&Math.abs(scrollVelocity)>1.2);
-      if(mixer)mixer.update(dt);
-      if(flying)play('Fly',.2);else play('Idle',.35);
-      if(fallbackMode){
-        const flap=Math.sin(t*(flying?18:5))*(flying?.78:.2);
-        fallbackWings.forEach(({wing,side})=>{
-          wing.rotation.z=side*(.18+flap);
-          wing.rotation.x=flying?Math.sin(t*8)*.09:0;
-        });
-      }
-      const ease=flying?.09:.12;
-      root.position.x+=(target.x-root.position.x)*ease;
-      root.position.y+=(target.y-root.position.y)*ease;
-      root.position.z+=(target.z-root.position.z)*ease;
-      root.position.y+=flying?Math.sin(t*7)*.075:Math.sin(t*2.1)*.012;
-      const turn=clamp(-scrollVelocity*.0011,-.5,.5);
-      root.rotation.y+=(turn-root.rotation.y)*.06;
-      root.rotation.z+=((flying?Math.sin(t*5)*.1:0)-root.rotation.z)*.07;
-      const wantedScale=target.scale*(flying?1.16:1);
-      root.scale.setScalar(root.scale.x+(wantedScale-root.scale.x)*.07);
-      camera.position.z+=( (flying?8.2:9)-camera.position.z)*.08;
-      renderer.render(scene,camera);
-    }
-    animate();
-    const credit=document.createElement('span');credit.className='sr-only';credit.textContent=CREDIT;document.body.appendChild(credit);
+  const butterfly=document.createElement('div');
+  butterfly.id='rb-butterfly-live';
+  butterfly.setAttribute('aria-hidden','true');
+  butterfly.innerHTML=`
+    <svg viewBox="0 0 200 160" role="presentation">
+      <defs>
+        <linearGradient id="monarchTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffcf75"/><stop offset=".48" stop-color="#ed812f"/><stop offset="1" stop-color="#b84420"/></linearGradient>
+        <linearGradient id="monarchUnder" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f8b65b"/><stop offset="1" stop-color="#d65b2b"/></linearGradient>
+        <filter id="wingShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.5"/></filter>
+      </defs>
+      <g class="wing wing-left">
+        <path class="wing-shadow" d="M99 77 C78 37 37 5 12 20 C-3 31 8 81 39 111 C58 129 82 113 99 91Z"/>
+        <path class="wing-fill" d="M99 77 C78 37 37 5 12 20 C-3 31 8 81 39 111 C58 129 82 113 99 91Z"/>
+        <path class="veins" d="M97 83 Q55 38 14 22 M87 77 Q51 68 10 54 M78 87 Q47 91 27 103 M69 96 Q58 113 45 116 M87 67 Q74 35 48 13"/>
+        <path class="black-edge" d="M12 20 Q-3 31 8 81 Q20 109 39 111 M12 20 Q37 5 58 22"/>
+        <g class="spots"><circle cx="18" cy="34" r="3.1"/><circle cx="13" cy="48" r="2.7"/><circle cx="17" cy="64" r="2.5"/><circle cx="24" cy="82" r="2.6"/><circle cx="35" cy="99" r="2.5"/><circle cx="47" cy="108" r="2.2"/></g>
+      </g>
+      <g class="wing wing-right">
+        <path class="wing-shadow" d="M101 77 C122 37 163 5 188 20 C203 31 192 81 161 111 C142 129 118 113 101 91Z"/>
+        <path class="wing-fill" d="M101 77 C122 37 163 5 188 20 C203 31 192 81 161 111 C142 129 118 113 101 91Z"/>
+        <path class="veins" d="M103 83 Q145 38 186 22 M113 77 Q149 68 190 54 M122 87 Q153 91 173 103 M131 96 Q142 113 155 116 M113 67 Q126 35 152 13"/>
+        <path class="black-edge" d="M188 20 Q203 31 192 81 Q180 109 161 111 M188 20 Q163 5 142 22"/>
+        <g class="spots"><circle cx="182" cy="34" r="3.1"/><circle cx="187" cy="48" r="2.7"/><circle cx="183" cy="64" r="2.5"/><circle cx="176" cy="82" r="2.6"/><circle cx="165" cy="99" r="2.5"/><circle cx="153" cy="108" r="2.2"/></g>
+      </g>
+      <g class="lower-wings">
+        <path d="M96 87 Q71 91 63 119 Q76 143 96 113Z" fill="url(#monarchUnder)" stroke="#29231e" stroke-width="3"/>
+        <path d="M104 87 Q129 91 137 119 Q124 143 104 113Z" fill="url(#monarchUnder)" stroke="#29231e" stroke-width="3"/>
+        <path d="M93 99L69 119 M107 99L131 119" stroke="#382820" stroke-width="2" fill="none"/>
+      </g>
+      <path d="M100 48 C94 64 94 99 100 121 C106 99 106 64 100 48Z" fill="#30251f"/>
+      <circle cx="100" cy="47" r="7" fill="#30251f"/>
+      <path d="M97 43 Q83 22 78 25 M103 43 Q117 22 122 25" fill="none" stroke="#30251f" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+  const style=document.createElement('style');
+  style.textContent=`
+    #rb-butterfly-live{position:fixed;left:0;top:0;width:clamp(74px,10vw,112px);height:auto;z-index:19;pointer-events:none;opacity:0;will-change:transform;filter:drop-shadow(0 10px 12px rgba(0,0,0,.32));transform-origin:50% 50%;transition:opacity .45s}
+    #rb-butterfly-live.visible{opacity:1}
+    #rb-butterfly-live svg{display:block;width:100%;overflow:visible}
+    #rb-butterfly-live .wing{transform-box:view-box;transform-origin:100px 83px;transform-style:preserve-3d}
+    #rb-butterfly-live .wing-left{animation:rb-flap-left .24s ease-in-out infinite alternate}
+    #rb-butterfly-live .wing-right{animation:rb-flap-right .24s ease-in-out infinite alternate}
+    #rb-butterfly-live .wing-fill{fill:url(#monarchTop);stroke:#29231e;stroke-width:4;stroke-linejoin:round}
+    #rb-butterfly-live .veins{fill:none;stroke:#34251e;stroke-width:2.1;stroke-linecap:round;opacity:.94}
+    #rb-butterfly-live .black-edge{fill:none;stroke:#29231e;stroke-width:5;stroke-linecap:round}
+    #rb-butterfly-live .spots circle{fill:#fff0d9;stroke:#30251f;stroke-width:1.2}
+    #rb-butterfly-live .wing-shadow{fill:#000;opacity:.13;filter:url(#wingShadow)}
+    #rb-butterfly-live.flying{filter:drop-shadow(0 14px 17px rgba(0,0,0,.4))}
+    #rb-butterfly-live.perched .wing-left,#rb-butterfly-live.perched .wing-right{animation-duration:1.35s}
+    #rb-butterfly-live.perched{filter:drop-shadow(0 5px 7px rgba(0,0,0,.25))}
+    @keyframes rb-flap-left{from{transform:rotateY(0deg) rotateZ(-3deg)}to{transform:rotateY(66deg) rotateZ(5deg)}}
+    @keyframes rb-flap-right{from{transform:rotateY(0deg) rotateZ(3deg)}to{transform:rotateY(-66deg) rotateZ(-5deg)}}
+    @media(prefers-reduced-motion:reduce){#rb-butterfly-live .wing{animation:none!important}}
+  `;
+  document.head.appendChild(style);document.body.appendChild(butterfly);
+  let current=-1,flightUntil=0,lastScroll=window.scrollY,velocity=0,scrollTimer=0;
+  let x=innerWidth*.22,y=innerHeight*.36,tx=x,ty=y,angle=0,scale=innerWidth<640?.48:.68;
+  function targetFor(el){
+    const r=el.getBoundingClientRect();
+    const px=clamp(Number(el.dataset.butterflyX||.22),.08,.92);
+    const py=clamp(Number(el.dataset.butterflyY||.36),.12,.88);
+    return {x:r.left+r.width*px,y:r.top+r.height*py};
   }
-  boot().catch(error=>console.error('Butterfly animation setup failed:',error));
+  function chooseStop(){
+    const mid=innerHeight*.5;
+    let best=-1,bestDist=Infinity;
+    stops.forEach((el,i)=>{
+      const r=el.getBoundingClientRect();
+      if(r.bottom<=0||r.top>=innerHeight)return;
+      const d=Math.abs(r.top+r.height*.46-mid);
+      if(d<bestDist){best=i;bestDist=d;}
+    });
+    if(best<0)return;
+    const p=targetFor(stops[best]);tx=p.x;ty=p.y;
+    if(best!==current){current=best;flightUntil=performance.now()+1050;butterfly.classList.add('flying');butterfly.classList.remove('perched');}
+  }
+  function onScroll(){
+    const delta=scrollY-lastScroll;lastScroll=scrollY;
+    velocity=clamp(velocity*.55+delta*.45,-70,70);
+    chooseStop();butterfly.classList.add('flying');butterfly.classList.remove('perched');
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{velocity=0;},180);
+  }
+  addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',()=>{scale=innerWidth<640?.48:.68;chooseStop();},{passive:true});
+  chooseStop();
+  if(current<0){current=0;const p=targetFor(stops[0]);tx=p.x;ty=p.y;}
+  x=tx;y=ty;butterfly.classList.add('visible','perched');
+  let previous=performance.now();
+  function frame(now){
+    const dt=Math.min((now-previous)/1000,.05);previous=now;
+    if(!reduce){
+      x+=(tx-x)*Math.min(1,dt*5.2);y+=(ty-y)*Math.min(1,dt*5.2);
+      const moving=now<flightUntil||Math.abs(velocity)>1.8;
+      if(moving){butterfly.classList.add('flying');butterfly.classList.remove('perched');}
+      else{butterfly.classList.remove('flying');butterfly.classList.add('perched');}
+      const desired=clamp(-velocity*.006,-.55,.55);angle+=(desired-angle)*.08;
+      const bob=moving?Math.sin(now*.012)*5:Math.sin(now*.002)*1.5;
+      const s=scale*(moving?1.12:1);
+      butterfly.style.transform=`translate3d(${x}px,${y+bob}px,0) translate(-50%,-50%) rotate(${angle}rad) scale(${s})`;
+    }else{
+      butterfly.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
