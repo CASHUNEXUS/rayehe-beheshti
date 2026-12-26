@@ -419,3 +419,7 @@ html,body.heritage-home{width:100%;max-width:100%;overflow-x:hidden}
  .heritage-home .newsletter-copy h2{font-size:18px}
 }
 @media(max-width:390px){.heritage-home .home-category{height:210px}.heritage-home .heritage-hero{height:340px}}
+
+
+/* Remove the rice photo overlay from the homepage hero; keep the covered-bazaar image underneath. */
+.heritage-home .heritage-hero .hero-backdrop:before{display:none!important;content:none!important}
