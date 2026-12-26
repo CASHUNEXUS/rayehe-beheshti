@@ -286,3 +286,31 @@ html,body.heritage-home{width:100%;max-width:100%;overflow-x:hidden}
 @media(min-width:701px) and (max-width:950px){
  .heritage-home .home-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+
+/* Reference match: desktop masthead and botanical wordmark */
+.heritage-home .heritage-header{height:116px;display:grid;grid-template-columns:125px minmax(240px,1fr) 260px;grid-template-rows:66px 49px;column-gap:18px;padding:0 clamp(20px,6vw,78px);align-items:center}
+.heritage-home .header-left-tools{grid-column:1;grid-row:1;display:flex;align-items:center;gap:22px;justify-content:flex-start}
+.heritage-home .heritage-search{grid-column:2;grid-row:1;justify-self:start;width:min(100%,295px);height:40px;display:flex;align-items:center;border:1.5px solid #e5c27e;border-radius:22px;padding:0 12px;background:#061329}
+.heritage-home .heritage-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f8ecd5;font:12px Vazirmatn,sans-serif;text-align:right}
+.heritage-home .heritage-search input::placeholder{color:#e9dfcc}
+.heritage-home .heritage-search button{border:0;background:transparent;color:#f4d28a;font-size:25px;line-height:1;cursor:pointer}
+.heritage-home .heritage-logo{grid-column:3;grid-row:1/3;justify-self:end;display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap;color:#f4cf7a}
+.heritage-home .heritage-logo .logo-flower{display:block;width:60px;height:58px;font-size:0;flex:0 0 60px}
+.heritage-home .heritage-logo .logo-flower svg{display:block;width:100%;height:100%}
+.heritage-home .heritage-logo b{font-family:"Noto Naskh Arabic",Vazirmatn,serif;font-size:27px;font-weight:700;color:#f5cf76}
+.heritage-home .heritage-logo small{display:block;text-align:center;font:10px Georgia,serif;letter-spacing:2px;color:#f0d48e;margin-top:1px}
+.heritage-home .heritage-nav{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:flex-end;gap:clamp(22px,4vw,48px);height:49px;border-top:1px solid #d6ad6633}
+.heritage-home .heritage-nav a{padding:13px 0 10px;border-bottom:2px solid transparent}
+.heritage-home .heritage-menu{display:none}
+@media(max-width:700px){
+ .heritage-home .heritage-header{height:auto;min-height:91px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;grid-template-rows:44px 38px;gap:5px;padding:7px 10px}
+ .heritage-home .header-left-tools{grid-column:1;grid-row:1;display:flex;gap:9px}
+ .heritage-home .heritage-logo{grid-column:2;grid-row:1;justify-self:center;justify-content:center;min-width:0;white-space:nowrap}
+ .heritage-home .heritage-logo .logo-flower{width:37px;height:37px;flex-basis:37px}
+ .heritage-home .heritage-logo b{font-size:19px}
+ .heritage-home .heritage-logo small{font-size:8px}
+ .heritage-home .heritage-nav{grid-column:auto;grid-row:auto}
+ .heritage-home .heritage-search{grid-column:1/4;grid-row:2;width:100%;height:34px;margin:0}
+ .heritage-home .heritage-menu{display:block;grid-column:3;grid-row:1;justify-self:end}
+}
