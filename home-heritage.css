@@ -249,3 +249,40 @@
 /* Bazaar still-life foreground, layered over the covered-market photograph */
 .heritage-hero .hero-backdrop:before{content:"";position:absolute;z-index:1;left:0;bottom:0;width:57%;height:100%;background:url('609d949f-fafe-47b8-bea5-84e249963125.jpeg') left center/cover no-repeat;opacity:.92;mask-image:linear-gradient(90deg,#000 0%,#000 68%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 68%,transparent 100%)}
 @media(max-width:650px){.heritage-hero .hero-backdrop:before{width:63%;opacity:.62;background-position:35% center}}
+
+
+/* Mobile repair: lock the category cards into a real responsive grid */
+html,body.heritage-home{width:100%;max-width:100%;overflow-x:hidden}
+.heritage-home main{width:100%;max-width:100%;overflow:hidden}
+.heritage-home .home-categories{display:block!important;width:100%;max-width:100%;padding:26px 18px 30px!important;overflow:hidden}
+.heritage-home .home-categories .ornament-title{display:flex!important;align-items:center;justify-content:center;text-align:center;margin:0 auto 22px!important}
+.heritage-home .home-category-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-width:1180px!important;margin:0 auto!important;align-items:stretch}
+.heritage-home .home-category-grid>.home-category{display:flex!important;position:relative!important;float:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:260px!important;min-height:260px!important;max-height:260px!important;aspect-ratio:auto!important;overflow:hidden!important;padding:0 7px 12px!important;box-sizing:border-box!important}
+.heritage-home .home-category-grid>.home-category>img{display:block!important;position:absolute!important;top:7px!important;right:7px!important;left:7px!important;bottom:69px!important;width:calc(100% - 14px)!important;height:calc(100% - 83px)!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important}
+.heritage-home .home-category-grid>.home-category>b{display:block!important;position:relative!important;margin-top:auto!important;line-height:1.5!important}
+.heritage-home .home-category-grid>.home-category>small{display:block!important;position:relative!important;line-height:1.6!important}
+.heritage-home .home-category-grid>.honey-category>.honey-art{position:absolute!important;top:18px!important;right:0!important;left:0!important;bottom:70px!important}
+.heritage-home .heritage-header{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:700px){
+ .heritage-home .home-categories{padding:23px 12px 26px!important}
+ .heritage-home .home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .heritage-home .home-category-grid>.home-category{height:235px!important;min-height:235px!important;max-height:235px!important}
+ .heritage-home .home-category-grid>.home-category>img{bottom:65px!important;height:calc(100% - 79px)!important}
+ .heritage-home .home-category-grid>.home-category>b{font-size:15px!important}
+ .heritage-home .home-category-grid>.home-category>small{font-size:9px!important}
+ .heritage-home .heritage-header{display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;grid-template-rows:44px 38px!important;gap:5px!important;height:auto!important;min-height:91px!important;padding:7px 10px!important}
+ .heritage-home .header-left-tools{grid-column:1!important;grid-row:1!important;display:flex!important;gap:9px!important}
+ .heritage-home .heritage-logo{grid-column:2!important;grid-row:1!important;min-width:0!important;justify-content:center!important;white-space:nowrap}
+ .heritage-home .heritage-logo b{font-size:19px!important}
+ .heritage-home .heritage-logo .logo-flower{font-size:27px!important}
+ .heritage-home .heritage-menu{display:block!important;grid-column:3!important;grid-row:1!important;justify-self:end}
+ .heritage-home .heritage-search{grid-column:1/4!important;grid-row:2!important;width:100%!important;height:34px!important;margin:0!important}
+ .heritage-home .heritage-nav{top:100%!important;grid-column:auto!important;grid-row:auto!important}
+ .heritage-home .heritage-hero{height:420px!important;min-height:420px!important}
+ .heritage-home .hero-copy{right:20px!important;left:18px!important;max-width:none!important}
+ .heritage-home .hero-copy h1{font-size:clamp(29px,8vw,38px)!important}
+ .heritage-home .heritage-benefits{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:701px) and (max-width:950px){
+ .heritage-home .home-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
